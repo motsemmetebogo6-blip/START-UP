@@ -539,12 +539,103 @@ B([
     ("Limits of the data. ", "No secondary voltage or electrode current is measured, so they are estimated (Westly relation) and flagged as such; this is why the report asks for metering at gate G1."),
 ])
 
-d.add_heading("9. Open points to settle before the presentation", level=1)
+d.add_heading("9. Simphiwe: CAD slides 13 and 14 in detail", level=1)
+P("Simphiwe speaks on the two CAD slides (about 1:56 in total): slide 13 (1:12) and slide 14 (0:44). The floor comes from Jeff after slide 12, and goes to Ngesi after slide 14. The CAD geometry is also the geometry of the temperature study that Ngesi presents next (slides 15 and 16, Appendix A of the report). Everything below was rebuilt from a fresh unzip: the CAD, the views and the validation run in about 20 seconds.")
+T([
+    ["Slide", "On the screen", "Picture files (furnace_cad/images)", "Code (furnace_cad)", "Report"],
+    ["13", "Section A-A drawing (open cut through the axis and electrode 1) and the quarter-cut render", "view_section_open_cut.png, iso_open_cut_quarter.png, furnace_drawing_sheet.png", "params.py, build_cad.py, render_iso.py", "Appendix A (A.1 to A.3), Figures A.1 and A.2"],
+    ["14", "Top, side and bottom views with dimensions in metres", "view_top.png, view_side.png, view_bottom.png", "drawings.py", "Appendix A, Figure A.1"],
+], [1.1, 5.2, 4.6, 3.0, 2.7], size=8.5)
+
+d.add_heading("9.1 How the CAD model was made, in six steps", level=2)
+B([
+    ("1. Source. ", "We had a SolidWorks screenshot of the furnace with no dimensions. Dimensions were taken from the plant data and the design basis where they exist, and otherwise scaled from the proportions of the picture, anchored on the shell diameter."),
+    ("2. One parameter file. ", "params.py holds every dimension, and each one has a tag: DATA (plant data or design basis), DERIVED (calculated from DATA), PICTURE (scaled from the screenshot) or ASSUMED (engineering assumption). Nothing is typed anywhere else."),
+    ("3. 3D model. ", "build_cad.py builds the model in CadQuery (Python). The steel shell is a cylinder. The lining is a solid block from which the hearth cavity is cut. The roof is a slab with holes for the electrodes. Each of the three electrodes has a stub through the roof, an angled foot (built with the oblique() function) and a vertical hollow tube above the support plate. Two tap pipes leave the shell near the hearth floor. In total there are 21 bodies."),
+    ("4. The revolve cut. ", "The cavity is a half-profile (radius 0 to 5.44 m, height 0 to 7.5 m) revolved 360 degrees about the furnace axis and subtracted from the lining block. This is the same operation as a Revolved Cut in SolidWorks."),
+    ("5. Check. ", "The model checks itself: the volume of the lining in the CAD model is 616.1526 m³ and the analytic volume of the same revolve is 616.1526 m³ (they agree to 1e-16). This proves the revolve cut is built correctly."),
+    ("6. Outputs from the same parameters. ", "build_cad.py exports the files. drawings.py draws the section, top, side and bottom views from the same parameters, and render_iso.py renders the isometric and the quarter-cut view. Change a value in params.py, run run_all.py, and every file and every view is rebuilt."),
+])
+d.add_heading("9.2 The dimensions, and how much of each is data", level=2)
+T([
+    ["Dimension", "Value", "Tag", "Source or note"],
+    ["Shell inner diameter", "13.70 m", "DATA", "Chapter 3, existing furnace configuration"],
+    ["Hearth diameter (cavity)", "10.88 m (radius 5.44 m)", "DATA", "Chapter 3"],
+    ["Lining thickness", "1.41 m", "DERIVED", "(13.70 - 10.88) / 2"],
+    ["Electrode diameter", "1.55 m", "DATA", "Design basis A-16, Søderberg electrode"],
+    ["Pitch circle diameter", "4.19 m", "DATA", "Design basis A-19: pitch circle ratio 2.70 × 1.55 m"],
+    ["Cavity height (hearth floor to roof)", "7.50 m", "PICTURE", "Scaled from the screenshot"],
+    ["Roof slab, steel shell thickness", "0.60 m, 0.03 m", "ASSUMED", ""],
+    ["Metal pad, slag top, burden stock line (above the hearth floor)", "0.50 m, 2.20 m, 6.00 m", "ASSUMED", "Used in the sectional views and the thermal model"],
+    ["Electrode tip height", "1.50 m above the floor", "ASSUMED", "Immersed in the slag layer"],
+    ["Support plate", "9.60 m diameter, 0.50 m thick", "PICTURE", "0.70 of the shell diameter"],
+    ["Stub height, tube offset, tube length, tube wall", "1.00 m, 1.20 m, 8.00 m, 0.20 m", "PICTURE", "Hollow electrode casing in the screenshot"],
+    ["Tap pipes", "1.20 m outer, 0.80 m bore, 2.00 m projection, axis 0.30 m above the floor", "PICTURE", ""],
+    ["Electrode angles in plan", "0, 120 and 240 degrees", "PICTURE", "Three-phase symmetry"],
+    ["Tap pipe angles in plan", "-145 and -35 degrees", "PICTURE", ""],
+    ["Overall height", "19.04 m", "DERIVED", "Bottom of the floor to the top of the electrode tubes"],
+], [5.2, 4.6, 2.0, 4.8], size=8.5)
+
+d.add_heading("9.3 Slide 13 (1:12): script, sentence by sentence", level=2)
+T([
+    ["What Simphiwe says", "Where it comes from"],
+    ["We rebuilt the furnace from the SolidWorks screenshot as a parametric CAD model", "build_cad.py; every value in params.py"],
+    ["Shell, lining, roof, three electrodes with angled feet and two tap pipes", "The 21 bodies named in the STEP assembly (furnace_assembly.step)"],
+    ["A true revolve cut: a cylinder of lining cut by the revolved half-profile, radius 5.44 m, height 7.5 m", "build_cad.py (cavity revolved 360 degrees and cut from the lining); R_hearth = 5.44, H_cavity = 7.5"],
+    ["Left view: open cut through the axis and electrode 1. Right view: a quarter removed", "view_section_open_cut.png (Section A-A) and iso_open_cut_quarter.png"],
+    ["Only four values are plant data; the others are estimates marked with an asterisk", "Tags in params.py (see Section 9.2); the asterisks are drawn on the views"],
+    ["Replaced in one parameter file", "params.py; run run_all.py to rebuild"],
+    ["Exported as a STEP assembly, STL files and a DXF of the half-section", "furnace_assembly.step, furnace_solid.step, furnace_open_cut_quarter.step, .stl files, revolve_cut_profile_half_section.dxf in cad_files"],
+], [6.3, 10.3], size=9)
+
+d.add_heading("9.4 Slide 14 (0:44): script, sentence by sentence", level=2)
+T([
+    ["What Simphiwe says", "Where it comes from"],
+    ["Top, side and bottom views with dimensions in metres", "view_top, view_side, view_bottom (PNG, PDF and SVG), made by drawings.py"],
+    ["Electrodes at 0, 120 and 240 degrees on a pitch circle of 4.19 m", "e_angles and PCD in params.py"],
+    ["Tap pipes at minus 145 and minus 35 degrees", "tap_angles in params.py"],
+    ["Each electrode has a stub through the roof, an angled foot and a vertical tube above the support plate", "Electrode construction in build_cad.py"],
+    ["Drawn from the same parameters as the 3D model, so entering the SolidWorks dimensions rebuilds every view and file", "params.py is the only input of build_cad.py, drawings.py and render_iso.py"],
+    ["Ngesi will now explain the temperature study that uses this geometry", "thermal_run.py reads the same params.py (hearth radius, levels, electrode)"],
+], [6.3, 10.3], size=9)
+
+d.add_heading("9.5 Live demonstration (about 20 seconds)", level=2)
+CODE("""
+cd furnace_cad
+python3 build_cad.py        # builds the 21 bodies, exports the files, prints the lining volume check
+python3 drawings.py         # redraws the top, side, bottom and section views
+python3 render_iso.py       # redraws the isometric and quarter-cut render (about 13 seconds)
+""")
+P("To show that the model is parametric: open params.py, change one PICTURE value (for example L_tap from 2.00 to 3.00, the tap pipe projection), save, and run the three commands again. The bounding box in the printout and the views change. Change it back afterwards.")
+P("Needs cadquery (pip install cadquery). If it will not install, show the pictures in furnace_cad/images and open the STEP files in SolidWorks instead.", italic=True)
+d.add_heading("To open the geometry in SolidWorks", level=3)
+B([
+    "File, Open, furnace_cad/cad_files/furnace_assembly.step: the full assembly with named bodies.",
+    "furnace_open_cut_quarter.step: the same model with a quarter removed.",
+    "To rebuild the revolve cut yourself: start a new part, open a sketch on the Front plane, insert revolve_cut_profile_half_section.dxf (the half-section, radius against height, in metres), and use Revolved Cut about the vertical centreline through 360 degrees.",
+    "To use it in COMSOL: import furnace_solid.step; Table A.2 of the report lists the physics set-up.",
+])
+d.add_heading("9.6 Questions to expect on the CAD slides", level=2)
+T([
+    ["Question", "Answer"],
+    ["Is this the real furnace?", "It is a reconstruction. The screenshot has no dimensions, so the shell, hearth, electrode and pitch circle come from plant data and the design basis, and the rest are estimates marked with an asterisk and tagged PICTURE or ASSUMED. If the real SolidWorks dimensions are entered in params.py, everything is rebuilt."],
+    ["Why use Python and not SolidWorks?", "A script makes the model parametric, repeatable and checkable (the volume check), and it feeds the temperature model directly. The STEP files open in SolidWorks, so the geometry is not locked into our tools."],
+    ["What is a revolve cut?", "A 2D half-profile is spun 360 degrees about an axis and subtracted from a solid. Here the half-profile of the hearth cavity is spun about the furnace axis and cut out of the lining block, leaving the hearth."],
+    ["How do you know the CAD is correct?", "The lining volume from the CAD model equals the analytic volume of the revolve (616.1526 m³ against 616.1526 m³). We did not do a clash or interference check between bodies, and the electrode and tap pipe details are scaled from a picture."],
+    ["Why are the electrodes at 0, 120 and 240 degrees?", "A three-phase furnace has three electrodes spaced equally on the pitch circle, 4.19 m in diameter, so the electrode axes are 2.095 m from the furnace centre."],
+    ["Did you use COMSOL?", "No. COMSOL was not available. The geometry imports into COMSOL as a STEP file, and the report lists the set-up. We solved the temperature field in our own finite-volume solver, with the same geometry."],
+    ["What did you use the CAD for besides the pictures?", "As the geometry of the temperature study: the hearth radius (5.44 m), the levels (metal 0.5 m, slag 2.2 m, stock line 6.0 m), the electrode diameter and tip height. The model gave 2.74 MW of Joule heat per electrode and a 500 °C isotherm at 9.94 m on the axis."],
+], [5.6, 11.0], size=9)
+d.add_heading("Wording point to settle before the presentation", level=3)
+P("The script says \"only four values are plant data: the shell, the hearth, the electrode and the pitch circle\". In params.py the shell and hearth come from the plant data (Chapter 3), but the electrode diameter comes from the design basis (A-16) and the pitch circle of 4.19 m is calculated from an assumed ratio of 2.70 electrode diameters (A-19). Safer sentence: \"Only four values come from the plant data and the design basis: the shell at 13.70 metres, the hearth at 10.88, the electrode at 1.55 and the pitch circle at 4.19. All other values are estimates marked with an asterisk.\"")
+
+d.add_heading("10. Open points to settle before the presentation", level=1)
 B([
     "Run saf_dashboard once in MATLAB and keep the picture it produces.",
     "Chapter 10 of the compiled report still carries earlier figures (power factor 0.923, 374 t/d) while Chapters 8, 9 and 16 use PF 0.95 and 454.6 t/d. Agree with the compiler which figures the lecturer will see, and quote the verified ones.",
     "Chapters 11 and 12 quote 457 t/d; the verified model gives 454.6 t/d. Be ready to explain this (Section 6).",
     "Tebogo: settle the two wording points in Section 8.4 (three alternatives pass the production gate; C1 ranks first among those that pass the gate).",
+    "Simphiwe: settle the wording point in Section 9.6 (which of the four CAD dimensions are plant data).",
     "Practise Steps 1 to 6 once on the laptop that will be used, from a fresh unzip.",
 ])
 
